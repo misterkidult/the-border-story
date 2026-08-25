@@ -311,5 +311,40 @@ const CHAPTERS = [
       { label:"俄羅斯", color:COLORS.east, countries:["Russia"] },
       { label:"烏克蘭（還在打）", color:COLORS.war, countries:["Ukraine"] }
     ]
+  },
+  {
+    year: "現在 ①",
+    title: "彩蛋：還有哪些線沒畫清楚",
+    note: "如果線是人畫的，那就一定有畫不出來的地方。先看兩種：紅色是正在打的——烏克蘭、巴勒斯坦。橘色是「兩邊各自畫地圖」的：克什米爾（印度、巴基斯坦、中國三方各印各的版本，你在印度買的地圖跟在巴基斯坦買的不一樣）、南海（六個國家主張重疊）。轉動地球慢慢看。",
+    rotate: [70, 25], scale: 1.1,
+    groups: [
+      { label:"⚔ 正在打的", color:COLORS.war, countries:["Ukraine","Palestine"] },
+      { label:"✌ 兩國各自畫地圖", color:COLORS.japan,
+        countries:["India","Pakistan","China","Vietnam","Philippines","Malaysia","Brunei"] }
+    ]
+  },
+  {
+    year: "現在 ②",
+    title: "有的沒人承認，有的沒人畫",
+    note: "黃色是實際在運作、但不是所有國家都承認的：科索沃、索馬利蘭、北賽普勒斯、西撒哈拉。綠色是台灣——有自己的政府、軍隊、貨幣、護照，但大多數國家不與它正式建交。我們就住在一條沒畫清楚的線上。藍色是南極洲：七個國家都主張過，1959 年大家簽約決定「誰的主張都先凍結，不畫線」，是全世界唯一刻意留白的大陸。回到第 1 章看那顆沒有線的地球——南極洲到今天還是那樣。",
+    rotate: [100, -10], scale: 1.0,
+    groups: [
+      { label:"❓ 不是人人都承認", color:COLORS.neutral,
+        countries:["Kosovo","Somaliland","N. Cyprus","W. Sahara"] },
+      { label:"🏳 台灣（見提詞）", color:COLORS.fresh, countries:["Taiwan"] },
+      { label:"🧊 沒人畫——南極洲", color:COLORS.newst, countries:["Antarctica"] }
+    ]
+  },
+  {
+    year: "下一集",
+    title: "那海呢？海上真正的問題不是線，是「誰可以過」",
+    note: "整份地圖我們只講了陸地——講的是「這塊地歸誰」。但海不是這樣運作的。海最重要的問題不是「這片水歸誰」，而是「誰可以通過」。全世界的貨船每天在幾個窄窄的通道排隊：麻六甲海峽（東亞的油幾乎都走這裡）、荷莫茲海峽（波斯灣出口）、蘇伊士運河、巴拿馬運河、台灣海峽。這些地方只要有人說「今天不准過」，另一頭的國家就沒油、沒貨、經濟停擺——不用開一槍。所以海上真正的權力不是「我畫了一條線」，是「我守在門口」。下一集要問的是：這些門是誰在守？憑什麼？當一個國家說「這是我家門口」、另一個說「這是大家的路」，誰說了算？",
+    rotate: [80, 15], scale: 1.2,
+    borders: "soft",
+    groups: [
+      { label:"🚢 卡住全世界貨運的幾個通道（周邊國家）", color:COLORS.japan,
+        countries:["Malaysia","Indonesia","Iran","Oman","United Arab Emirates",
+                   "Egypt","Yemen","Panama","Turkey","China","Taiwan","Philippines","Vietnam"] }
+    ]
   }
 ];
