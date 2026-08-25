@@ -30,7 +30,7 @@
   /* 左上：年份 + 大標 */
   #head{
     position:fixed;left:40px;top:36px;z-index:5;max-width:min(460px,42vw);
-    max-height:calc(100vh - 110px);overflow-y:auto;
+    max-height:calc(100vh - 156px);
     pointer-events:none;scrollbar-width:none;
   }
   #head::-webkit-scrollbar{display:none}
@@ -47,17 +47,18 @@
     background:var(--panel);backdrop-filter:blur(8px);
     font-size:14px;line-height:1.75;color:var(--fg-dim);
     border-radius:0 6px 6px 0;pointer-events:auto;
+    max-height:min(46vh,340px);overflow-y:auto;scrollbar-width:thin;
   }
   body.hide-note #note{display:none !important}
 
   /* 左下：圖例 */
   #legend{
-    margin-top:20px;z-index:5;
-    display:flex;flex-direction:column;gap:9px;
-    max-height:38vh;overflow-y:auto;pointer-events:auto;
+    margin-top:16px;z-index:5;
+    display:flex;flex-direction:column;gap:7px;
+    pointer-events:auto;flex:none;
   }
   .legend-item{
-    display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--fg);
+    display:flex;align-items:center;gap:9px;font-size:12.5px;line-height:1.35;color:var(--fg);
     text-shadow:0 1px 10px rgba(0,0,0,.8);
   }
   .swatch{width:15px;height:15px;border-radius:3px;flex:none;
@@ -151,8 +152,8 @@
 
   <script src="/world-borders/lib/d3.min.js"></script>
   <script src="/world-borders/lib/topojson.min.js"></script>
-  <script src="/world-borders/data/names-zh.js?v=20260825k"></script>
-  <script src="/world-borders/data/chapters.js?v=20260825k"></script>
-  <script src="/world-borders/app.js?v=20260825k"></script>
+  <script src="/world-borders/data/names-zh.js?v=20260825q"></script>
+  <script src="/world-borders/data/chapters.js?v=20260825q"></script>
+  <script src="/world-borders/app.js?v=20260825q"></script>
 </body>
 </html>
