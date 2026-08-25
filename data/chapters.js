@@ -80,6 +80,20 @@ const COLORS = {
 };
 
 const CHAPTERS = [
+  {
+    year: "",
+    title: "",
+    note: "",
+    rotate: [20, 20], scale: 1,
+    borders: "none",
+    groups: [],
+    cover: {
+      kicker: "一顆還沒有線的地球",
+      title: "國界的故事",
+      sub: "二次世界大戰之後，到現在的世界秩序。\n地圖上這些線是誰畫的、憑什麼？",
+      foot: "按 → 或點「下一頁」開始"
+    }
+  },
 
   /* ===== 第一部：線是怎麼出現的 ===== */
 
@@ -396,5 +410,22 @@ const CHAPTERS = [
       { via: [[99,4],[103,-1]], color:"#d9534f", width:3 },       // 麻六甲海峽
       { via: [[118,26],[123,22]], color:"#d9534f", width:3 }      // 台灣海峽
     ]
+  },
+  {
+    year: "",
+    title: "",
+    note: "",
+    rotate: [20, 20], scale: 1,
+    borders: "none",
+    groups: [],
+    cover: {
+      kicker: "THE END",
+      title: "國界的故事",
+      list: [
+        ["寫作", "冠緯"],
+        ["製作", "Claude"]
+      ],
+      foot: "地圖資料：Natural Earth 110m（公有領域）\n投影與繪圖：D3.js\n國界為現今國界；已消失的國家以今天對應的國家近似\n\n下一集：海的故事"
+    }
   }
 ];

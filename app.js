@@ -187,6 +187,26 @@
       bordersDraw = borders; mergeOutline = null;
     }
 
+    // 封面／片尾：走置中版型
+    const isCover = !!ch.cover;
+    document.body.classList.toggle("cover-mode", isCover);
+    if (isCover) {
+      const c = ch.cover;
+      document.getElementById("cover-kicker").textContent = c.kicker || "";
+      document.getElementById("cover-title").textContent  = c.title || "";
+      document.getElementById("cover-sub").textContent    = c.sub || "";
+      document.getElementById("cover-foot").textContent   = c.foot || "";
+      const list = document.getElementById("cover-list");
+      list.innerHTML = "";
+      for (const row of (c.list || [])) {
+        const el = document.createElement("div");
+        el.className = "row";
+        const a = document.createElement("span"); a.className = "role"; a.textContent = row[0];
+        const b = document.createElement("span"); b.className = "who";  b.textContent = row[1];
+        el.appendChild(a); el.appendChild(b); list.appendChild(el);
+      }
+    }
+
     // 文字
     document.getElementById("year").textContent  = ch.year;
     document.getElementById("title").textContent = ch.title;
