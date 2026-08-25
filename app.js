@@ -158,6 +158,19 @@
 
     borderMode = ch.borders || "normal";
 
+    // 背景歷史照片（章節填 image 才有；淡入淡出）
+    const bg = document.getElementById("bg");
+    const bgImg = document.getElementById("bg-img");
+    const bgCredit = document.getElementById("bg-credit");
+    if (ch.image && ch.image.src) {
+      if (bgImg.getAttribute("src") !== ch.image.src) bgImg.src = ch.image.src;
+      bg.classList.add("on");
+      bgCredit.textContent = ch.image.credit || "";
+    } else {
+      bg.classList.remove("on");
+      bgCredit.textContent = "";
+    }
+
     // 航線：把起訖點插值成大圓弧（40 段夠平滑）
     routes = (ch.routes || []).map(r => {
       const pts = [];
