@@ -226,6 +226,10 @@
     const noteEl = document.getElementById("note");
     noteEl.textContent = ch.note || "";
     noteEl.style.display = ch.note ? "" : "none";
+    noteEl.scrollTop = 0;
+    // 提詞若被裁掉，掛 .can-scroll 讓底部漸層與「▾ 還有」浮出來。
+    // 手機沒有捲軸可看，不提示的話讀者會以為內容就到這裡。
+    syncNoteFade();
 
     // 圖例
     const lg = document.getElementById("legend");
@@ -241,8 +245,14 @@
     // 進度
     document.getElementById("progress").textContent =
       (chapterIndex + 1) + " / " + CHAPTERS.length;
-    document.querySelectorAll(".dot").forEach((d, k) =>
-      d.classList.toggle("on", k === chapterIndex));
+    document.querySelectorAll(".dot").forEach((d, k) => {
+      const on = k === chapterIndex;
+      d.classList.toggle("on", on);
+      // 窄螢幕的圓點列會橫向捲動，把目前這顆帶進視野
+      if (on && d.scrollIntoView) {
+        d.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      }
+    });
 
     userZoom = 1;
     const target = focusToRotate(ch.rotate);
@@ -386,6 +396,10 @@
       dots.appendChild(d);
     });
 
+    // 提詞捲到底時把漸層收起來
+    document.getElementById("note").addEventListener("scroll", syncNoteFade, { passive: true });
+    window.addEventListener("resize", syncNoteFade);
+
     // 除錯接口：在 console 打 __globe 可以看到目前狀態
     window.__globe = {
       projection, countries, hoverAt,
@@ -407,3 +421,15 @@
       "地圖資料載不到：" + err.message + "（要用本機伺服器開，不能直接雙擊 HTML）";
   });
 })();
+
+// 提詞區溢出提示：內容被裁切時顯示底部漸層 +「▾ 還有」，捲到底就收起來。
+// 桌機有捲軸看得出來，手機沒有，所以要另外給訊號。
+function syncNoteFade() {
+  const el = document.getElementById("note");
+  const wrap = document.getElementById("note-wrap");
+  if (!el || !wrap) return;
+  const cut = el.scrollHeight > el.clientHeight + 2;
+  wrap.classList.toggle("can-scroll", cut);
+  const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+  wrap.classList.toggle("at-end", atEnd);
+}
