@@ -1,0 +1,315 @@
+/* ============================================================
+   章節資料 —— 要改文案、改分組、加章節，都只動這個檔
+   ------------------------------------------------------------
+   每章欄位：
+     year    畫面左上的年份標籤
+     title   大標（給兒子看的，一句話）
+     note    小字提詞（給你講的，不是給他讀的；可留空）
+     rotate  地球轉到哪 [經度, 緯度]（東經正、北緯正）
+     scale   縮放倍率，1 = 預設
+     groups  這一章要上色的國家組，畫上去的順序 = 陣列順序
+             { label 圖例文字, color 顏色, countries 國名陣列 }
+     ⚠ countries 用的是 world-atlas 的英文名（見 data/names-zh.js 的 key）
+   ============================================================ */
+
+// —— 常用組合，避免重複打字 ——
+
+// 一戰的戰敗國（以今天的國界近似；當年是德意志帝國、奧匈帝國、鄂圖曼帝國）
+const WW1_LOSERS = ["Germany","Austria","Hungary","Turkey","Bulgaria"];
+
+// 一戰後從三個帝國的廢墟裡冒出來的新國家（今天的國界近似）
+const WW1_NEW_STATES = ["Poland","Czechia","Slovakia","Hungary","Austria",
+  "Estonia","Latvia","Lithuania","Finland","Serbia","Croatia","Slovenia",
+  "Bosnia and Herz.","Montenegro","Macedonia","Iraq","Syria","Jordan","Lebanon","Israel"];
+
+// 1931–1942 日本佔領或控制的範圍（今天的國界近似）
+const JAPAN_EXPANSION = ["China","Taiwan","South Korea","North Korea","Mongolia",
+  "Vietnam","Laos","Cambodia","Thailand","Myanmar","Malaysia","Indonesia",
+  "Philippines","Papua New Guinea"];
+
+// 冷戰結束後陸續加入北約的前東歐／前蘇聯國家（依加入年份分批）
+const NATO_EAST_1999 = ["Poland","Czechia","Hungary"];
+const NATO_EAST_2004 = ["Estonia","Latvia","Lithuania","Slovakia","Slovenia","Romania","Bulgaria"];
+const NATO_EAST_LATER = ["Albania","Croatia","Montenegro","Macedonia","Finland","Sweden"];
+
+// 十九世紀末瓜分非洲的歐洲列強（今天的國界近似）
+const COLONIAL_POWERS = ["United Kingdom","France","Portugal","Spain","Belgium","Germany","Italy","Netherlands"];
+
+// 被歐洲列強殖民的非洲（1914 年時幾乎全境，只有兩國例外）
+const AFRICA_COLONISED = ["Morocco","Algeria","Tunisia","Libya","Egypt","W. Sahara","Mauritania",
+  "Mali","Niger","Chad","Sudan","S. Sudan","Senegal","Gambia","Guinea-Bissau","Guinea","Sierra Leone",
+  "Côte d'Ivoire","Ghana","Togo","Benin","Nigeria","Cameroon","Eq. Guinea","Gabon","Congo",
+  "Dem. Rep. Congo","Central African Rep.","Uganda","Kenya","Somalia","Djibouti","Eritrea","Rwanda",
+  "Burundi","Tanzania","Angola","Zambia","Malawi","Mozambique","Zimbabwe","Botswana","Namibia",
+  "South Africa","Lesotho","eSwatini","Madagascar"];
+
+// 1914 年沒被殖民的兩個非洲國家
+const AFRICA_FREE = ["Ethiopia","Liberia"];
+
+const SOVIET_15 = ["Russia","Ukraine","Belarus","Moldova","Estonia","Latvia","Lithuania",
+  "Georgia","Armenia","Azerbaijan","Kazakhstan","Uzbekistan","Turkmenistan","Kyrgyzstan","Tajikistan"];
+
+const NATO_1949 = ["United States of America","Canada","United Kingdom","France","Italy",
+  "Belgium","Netherlands","Luxembourg","Denmark","Norway","Iceland","Portugal"];
+
+// 華約 8 國以「今天的國界」近似：捷克斯洛伐克→捷克+斯洛伐克，東德→德國
+const WARSAW_1955 = ["Russia","Ukraine","Belarus","Moldova","Estonia","Latvia","Lithuania",
+  "Georgia","Armenia","Azerbaijan","Kazakhstan","Uzbekistan","Turkmenistan","Kyrgyzstan","Tajikistan",
+  "Poland","Czechia","Slovakia","Hungary","Romania","Bulgaria","Albania"];
+
+// 1950–1975 脫離殖民統治獨立的非洲國家（現代國界近似）
+const AFRICA_INDEP = ["Libya","Sudan","S. Sudan","Morocco","Tunisia","Ghana","Guinea",
+  "Cameroon","Togo","Madagascar","Dem. Rep. Congo","Somalia","Benin","Niger","Burkina Faso",
+  "Côte d'Ivoire","Chad","Central African Rep.","Congo","Gabon","Senegal","Mali","Nigeria",
+  "Mauritania","Sierra Leone","Tanzania","Burundi","Rwanda","Algeria","Uganda","Kenya",
+  "Malawi","Zambia","Gambia","Botswana","Lesotho","eSwatini","Eq. Guinea",
+  "Guinea-Bissau","Mozambique","Angola"];
+
+const COLORS = {
+  west:   "#4a7fb5",   // 西方陣營 —— 藍
+  east:   "#c05a4e",   // 蘇聯陣營 —— 紅
+  neutral:"#d4a95f",   // 不結盟／中立 —— 黃
+  fresh:  "#6a9b72",   // 新獨立國家 —— 綠
+  axis:   "#8a6a9b",   // 軸心國 —— 紫
+  split:  "#8f6d84",   // 當年被切成兩半的國家（德國）—— 紫紅
+  loser:  "#7d6a5a",   // 一戰戰敗國 —— 褐
+  newst:  "#5f8a92",   // 一戰後新誕生的國家 —— 青
+  japan:  "#c4776b",   // 日本擴張範圍 —— 磚紅
+  war:    "#b8484a",   // 開戰／被入侵 —— 深紅
+  dim:    "#3d4a56"    // 其他 —— 灰
+};
+
+const CHAPTERS = [
+
+  /* ===== 第一部：線是怎麼出現的 ===== */
+
+  {
+    year: "很久以前",
+    title: "以前的地圖上，沒有這些線",
+    note: "先看看這顆地球——陸地就是陸地，沒有任何一條線。古代真的是這樣：你走出村子往外走，不會有一個地方突然告訴你「你出國了」。當時有沒有邊界？有，但那是一片模糊的地帶，不是一條線。長城是一道防守的牆，不是國界；歐洲的領主管的是「哪些人效忠我」，不是「哪一塊地是我的」。地圖上這些精準的線，是後來才畫上去的——這整份地圖要講的，就是這些線怎麼一條一條出現。",
+    rotate: [20, 20], scale: 1,
+    borders: "none",
+    groups: []
+  },
+  {
+    year: "1648",
+    title: "第一次有人說：線裡面歸我管",
+    note: "歐洲打了三十年宗教戰爭，打累了坐下來簽和約（西發里亞和約）。這份和約談出一個新想法：每一塊地有一個管事的，線裡面的事別人不准插手。這就是「主權國家」的開始。注意這時候線只在歐洲有，而且很粗糙——世界其他地方還是沒有線。",
+    rotate: [12, 50], scale: 1.6,
+    borders: "soft",
+    groups: [
+      { label:"開始有「線裡面歸我管」概念的歐洲", color:COLORS.newst,
+        countries:["Germany","France","Austria","Netherlands","Belgium","Switzerland","Czechia",
+                   "Denmark","Poland","Italy","Spain","Portugal","Sweden","United Kingdom"] }
+    ]
+  },
+  {
+    year: "1884–1914",
+    title: "歐洲人拿尺，在別人的地上畫線",
+    note: "歐洲列強在柏林開了一場會，桌上攤著非洲地圖，用尺把整片非洲分掉——沒有一個非洲人在場。你看非洲地圖上那些筆直的線，就是那時候畫的，因為它們是用尺畫的，不是照山、照河、照住在那裡的族群畫的。1914 年整個非洲只有兩個國家沒被殖民（衣索比亞和賴比瑞亞）。⚠ 記住這些線，後面第 10 章它們會再出現一次。",
+    rotate: [18, 3], scale: 1.35,
+    groups: [
+      { label:"被殖民的非洲", color:COLORS.loser, countries:AFRICA_COLONISED },
+      { label:"沒被殖民的兩國", color:COLORS.fresh, countries:AFRICA_FREE },
+      { label:"畫線的歐洲列強", color:COLORS.west, countries:COLONIAL_POWERS }
+    ]
+  },
+
+  /* ===== 第二部：線被打爛，重畫 ===== */
+
+  {
+    year: "1918",
+    title: "一場大戰，把歐洲的線全部打亂",
+    note: "第一次世界大戰打了四年，德國那邊輸掉。褐色是輸的國家——當年它們比現在大很多：德意志帝國、奧匈帝國、鄂圖曼帝國。打完，這三個帝國全部被拆掉。戰勝國開了一場會（凡爾賽和約），要德國賠一大筆錢、還不准有軍隊。問他：如果你打輸一場架，被罰到什麼都沒有，你心裡會怎麼想？",
+    rotate: [15, 47], scale: 1.5,
+    groups: [
+      { label:"一戰的戰敗國（今天的國界）", color:COLORS.loser, countries:WW1_LOSERS },
+      { label:"戰勝國", color:COLORS.west,
+        countries:["United Kingdom","France","Italy","United States of America","Belgium","Serbia"] }
+    ]
+  },
+  {
+    year: "1919–1938",
+    title: "帝國碎掉，一口氣多出十幾條新線",
+    note: "三個帝國一垮，中間這片地一下多出十幾個國家——波蘭、捷克斯洛伐克、南斯拉夫、伊拉克、敘利亞這些都是那時候畫出來的。跟非洲一樣：線是幾個大國在會議桌上劃的，沒問過住在那裡的人。有些線把同一個民族切成兩半，有些把互相討厭的人圈在一起——這些後來都出事了。同時德國賠不出錢、經濟垮掉，有一個人站出來說：我們被欺負了，我要把失去的拿回來。他叫希特勒。",
+    rotate: [20, 48], scale: 1.5,
+    groups: [
+      { label:"一戰後新誕生／重新畫界的國家", color:COLORS.newst, countries:WW1_NEW_STATES },
+      { label:"德國（賠款、經濟崩潰、納粹上台）", color:COLORS.loser, countries:["Germany"] }
+    ]
+  },
+  {
+    year: "1939–1945",
+    title: "有人決定用武力改線",
+    note: "希特勒的做法很直接：不承認那些線，直接開坦克過去。先吞奧地利、再吞捷克，1939 年打進波蘭，第二次世界大戰爆發。紫色是發動戰爭的三個國家（德國、義大利、日本），藍色是打贏的那一邊。這次死了六千萬人。問他：你覺得打完之後，大家最想要的是什麼？",
+    rotate: [10, 25], scale: 1,
+    groups: [
+      { label:"軸心國", color:COLORS.axis, countries:["Germany","Italy","Japan"] },
+      { label:"同盟國（主要）", color:COLORS.west,
+        countries:["United States of America","United Kingdom","France","China","Russia","Canada","Australia","India"] }
+    ]
+  },
+  {
+    year: "1931–1945",
+    title: "另一邊，日本也在用武力改線",
+    note: "課本常常只講歐洲，但另外半個地球也在打。日本從中國東北開始，一路往南打到東南亞，1941 年偷襲珍珠港，美國就參戰了。這裡有一件離他很近的事：紅色範圍裡包含台灣——那時候台灣是日本的殖民地，已經被統治快五十年，他的曾祖父那一輩上學講的是日語。1945 年日本投降，台灣才交還給中國。轉動地球看看這片範圍有多大。",
+    rotate: [120, 20], scale: 1.25,
+    groups: [
+      { label:"日本本土", color:COLORS.axis, countries:["Japan"] },
+      { label:"日本佔領或控制的範圍", color:COLORS.japan, countries:JAPAN_EXPANSION },
+      { label:"美國（1941 珍珠港後參戰）", color:COLORS.west, countries:["United States of America"] }
+    ]
+  },
+
+  /* ===== 第三部：訂一條規則來保護線 ===== */
+
+  {
+    year: "1945",
+    title: "訂一條規矩：線不准用武力改",
+    note: "打完之後，大家決定成立聯合國，51 個國家簽字。核心規矩只有一條：不准用武力去改別人的國界。這是人類第一次讓幾乎所有國家坐在同一張桌子。安理會五個常任理事國有否決權——就是打贏的那五個。這條規矩管不管用？後面幾章就是在回答這個問題。",
+    rotate: [-40, 30], scale: 1,
+    groups: [
+      { label:"安理會五常", color:COLORS.west,
+        countries:["United States of America","United Kingdom","France","Russia","China"] }
+    ]
+  },
+  {
+    year: "1947–1949",
+    title: "但馬上又多了一條看不見的線",
+    note: "藍色跟著美國，紅色跟著蘇聯。分界線正好穿過德國中間——這一塊當年被切成「西德」和「東德」兩個國家，一邊藍一邊紅。今天它又合起來了，所以地圖上只剩一塊，用紫色標出來。這條線叫「鐵幕」，它不是誰畫在紙上的，是兩邊軍隊停在哪就變成哪。",
+    rotate: [20, 40], scale: 1.35,
+    groups: [
+      { label:"美國這邊", color:COLORS.west, countries:NATO_1949 },
+      { label:"蘇聯這邊", color:COLORS.east, countries:WARSAW_1955 },
+      { label:"德國（當年切成東西兩半）", color:COLORS.split, countries:["Germany"] }
+    ]
+  },
+  {
+    year: "1949 / 1955",
+    title: "兩邊各自結盟守線",
+    note: "北約（藍）：打我一個等於打我們全部。華沙公約（紅）：蘇聯這邊也組一個。兩邊都有核彈，所以誰都不敢先動手——這叫「冷戰」，冷的意思是沒真的打起來。這四十年間，歐洲的線幾乎沒有動過。",
+    rotate: [15, 45], scale: 1.5,
+    groups: [
+      { label:"北約 1949（12 國）", color:COLORS.west, countries:NATO_1949 },
+      { label:"華沙公約 1955", color:COLORS.east, countries:WARSAW_1955 },
+      { label:"德國（西德在藍隊、東德在紅隊）", color:COLORS.split, countries:["Germany"] }
+    ]
+  },
+
+  /* ===== 第四部：殖民地的線變成國界 ===== */
+
+  {
+    year: "1950–1975",
+    title: "殖民地獨立了，但線沒有重畫",
+    note: "二十五年內，非洲四十幾個國家獨立。但這裡有一件關鍵的事：他們獨立的時候，用的是歐洲人當年拿尺畫的那些線——因為如果每個新國家都要重畫，會先打起來。所以那些筆直的、不管族群的線，就這樣變成了今天的國界。今天非洲很多衝突，源頭可以追回第 3 章那場柏林會議。回去看一下第 3 章，線的形狀是一樣的。",
+    rotate: [20, 5], scale: 1.4,
+    groups: [
+      { label:"這段期間獨立的國家", color:COLORS.fresh, countries:AFRICA_INDEP }
+    ]
+  },
+  {
+    year: "1955–1961",
+    title: "有人說：我兩邊都不站",
+    note: "印度、印尼、埃及、南斯拉夫帶頭，說我們不加入任何一邊。這群國家後來被叫做「第三世界」——不是說比較差，是說第三群人。他們大多是剛獨立、剛拿到自己那條線的國家。",
+    rotate: [50, 15], scale: 1.2,
+    groups: [
+      { label:"美國這邊", color:COLORS.west, countries:NATO_1949 },
+      { label:"蘇聯這邊", color:COLORS.east, countries:WARSAW_1955 },
+      { label:"不結盟（發起國）", color:COLORS.neutral,
+        countries:["India","Indonesia","Egypt","Serbia","Ghana"] },
+      { label:"德國（仍分裂中）", color:COLORS.split, countries:["Germany"] }
+    ]
+  },
+  {
+    year: "1962",
+    title: "差一點就真的打起來",
+    note: "蘇聯把飛彈放到古巴，離美國只有 145 公里。全世界屏住呼吸十三天，最後雙方各退一步。從那之後兩邊裝了直通電話，怕誤會。這是冷戰最接近失控的一次——如果那天打起來，今天地圖上的線會長什麼樣沒人知道。",
+    rotate: [-75, 22], scale: 1.6,
+    groups: [
+      { label:"美國", color:COLORS.west, countries:["United States of America"] },
+      { label:"古巴（蘇聯飛彈放這）", color:COLORS.east, countries:["Cuba"] },
+      { label:"蘇聯", color:COLORS.east, countries:SOVIET_15 }
+    ]
+  },
+
+  /* ===== 第五部：內部的線變成國界 ===== */
+
+  {
+    year: "1989–1991",
+    title: "紅色那一大塊，裡面其實有線",
+    note: "這一頁先看整片紅：對外面來說，蘇聯就是一個國家、一條國界。但它內部其實分成 15 個「加盟共和國」，各有各的線——只是那些線在當時不算國界，比較像我們的縣市界。柏林圍牆 1989 年倒，蘇聯 1991 年解散。按下一頁看那些內部的線發生什麼事。",
+    rotate: [70, 55], scale: 1.15,
+    groups: [
+      { label:"蘇聯（1991 年前是「一個國家」）", color:COLORS.east, countries:SOVIET_15 }
+    ],
+    mergeGroups: ["蘇聯（1991 年前是「一個國家」）"]
+  },
+  {
+    year: "1991",
+    title: "內部的線，一夜之間變成國界",
+    note: "同一塊地，現在有 15 條真正的國界。讓他自己數數看。這是很重要的一課：這些線本來只是行政區的線，蘇聯一解散，它們直接升級成國界——沒有重畫、沒有公投決定要畫哪裡。俄羅斯和烏克蘭之間那條線，就是這樣來的。記住這件事，最後三章會用到。",
+    rotate: [70, 55], scale: 1.15,
+    groups: [
+      { label:"原蘇聯的 15 國", color:COLORS.fresh, countries:SOVIET_15 }
+    ],
+    showBorders: "highlight"
+  },
+
+  /* ===== 第六部：今天還在爭的線 ===== */
+
+  {
+    year: "1991–2013",
+    title: "線的兩邊，鄰居各自選邊",
+    note: "蘇聯一解散，旁邊這些國家自己決定要靠誰。波蘭、捷克、匈牙利 1999 年加入北約，波羅的海三小國 2004 年跟進——藍色一路長到俄羅斯家門口。俄羅斯的說法是：你們答應過不東擴。北約的說法是：這些國家自己要加入的，我們不能拒絕。烏克蘭夾在中間一直沒決定，國內一半人想往西、一半人想往東。",
+    rotate: [30, 52], scale: 1.55,
+    groups: [
+      { label:"冷戰時就在北約", color:COLORS.west, countries:NATO_1949 },
+      { label:"1999 年加入", color:COLORS.newst, countries:NATO_EAST_1999 },
+      { label:"2004 年加入", color:COLORS.fresh, countries:NATO_EAST_2004 },
+      { label:"烏克蘭（還沒決定）", color:COLORS.neutral, countries:["Ukraine"] },
+      { label:"俄羅斯", color:COLORS.east, countries:["Russia"] }
+    ]
+  },
+  {
+    year: "2014",
+    title: "第一次有人動手改線",
+    note: "烏克蘭總統本來要跟歐盟簽協議，突然反悔改靠俄羅斯，人民上街抗議把他趕下台。幾週後俄羅斯出兵佔領烏克蘭南邊的克里米亞半島，辦了公投宣布併入俄羅斯——大部分國家不承認。同時烏克蘭東邊的頓巴斯有親俄武裝跟政府軍打起來，一打就是八年。這是 1945 年那條規矩訂下來後，歐洲第一次有國家用武力改別人的線。⚠ 地圖太小看不到克里米亞半島，這裡整個烏克蘭標紅，實際上 2014 年只有南邊和東邊在打。",
+    rotate: [32, 49], scale: 2.1,
+    groups: [
+      { label:"俄羅斯", color:COLORS.east, countries:["Russia"] },
+      { label:"烏克蘭（南部被佔、東部開打）", color:COLORS.war, countries:["Ukraine"] },
+      { label:"北約成員", color:COLORS.west,
+        countries:NATO_1949.concat(NATO_EAST_1999, NATO_EAST_2004) }
+    ]
+  },
+  {
+    year: "2022–",
+    title: "全面開打，到今天還沒結束",
+    note: "2022 年 2 月 24 日，俄羅斯從北、東、南三個方向大舉進攻烏克蘭，目標是首都基輔。基輔沒被攻下，戰爭變成長期消耗。聯合國大會以 141 票通過決議要求俄羅斯撤軍——那條 1945 年訂的規矩，正在被測試。芬蘭和瑞典本來幾十年保持中立，因為這場戰爭改變主意，2023、2024 年先後加入北約，地圖上北方那兩塊也變藍了。",
+    rotate: [30, 52], scale: 1.6,
+    groups: [
+      { label:"俄羅斯", color:COLORS.east, countries:["Russia"] },
+      { label:"白俄羅斯（俄軍借道）", color:COLORS.loser, countries:["Belarus"] },
+      { label:"烏克蘭（全面戰場）", color:COLORS.war, countries:["Ukraine"] },
+      { label:"北約成員", color:COLORS.west,
+        countries:NATO_1949.concat(NATO_EAST_1999, NATO_EAST_2004, ["Albania","Croatia","Montenegro","Macedonia","Greece","Turkey","Germany","Spain"]) },
+      { label:"因這場戰爭加入北約", color:COLORS.newst, countries:["Finland","Sweden"] }
+    ]
+  },
+  {
+    year: "今天",
+    title: "所以，這些線是誰畫的？",
+    note: "回頭看整條線：一開始世界上沒有線；歐洲人先在自己家畫，再拿尺去別人的地上畫；打了兩場大戰重畫了好幾次；1945 年訂下「不准用武力改線」的規矩；殖民地獨立時沿用了殖民者畫的線；蘇聯解散時內部的線直接變成國界；今天還有人在用武力挑戰這條規矩。最後問他一個沒有標準答案的問題：這些線是誰畫的、憑什麼？如果一條線畫得不公平，該怎麼改才對？",
+    rotate: [20, 30], scale: 1,
+    borders: "normal",
+    groups: [
+      { label:"北約（今日 32 國）", color:COLORS.west,
+        countries:["United States of America","Canada","United Kingdom","France","Italy","Belgium",
+        "Netherlands","Luxembourg","Denmark","Norway","Iceland","Portugal","Greece","Turkey",
+        "Germany","Spain","Czechia","Hungary","Poland","Bulgaria","Estonia","Latvia","Lithuania",
+        "Romania","Slovakia","Slovenia","Albania","Croatia","Montenegro","Macedonia","Finland","Sweden"] },
+      { label:"俄羅斯", color:COLORS.east, countries:["Russia"] },
+      { label:"烏克蘭（還在打）", color:COLORS.war, countries:["Ukraine"] }
+    ]
+  }
+];

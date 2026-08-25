@@ -1,0 +1,365 @@
+/* ============================================================
+   地球儀引擎 —— 要改地圖行為（旋轉、縮放、hover、上色）動這個檔
+   文案與國家分組不在這裡，在 data/chapters.js
+   ============================================================ */
+(function () {
+  "use strict";
+
+  const canvas  = document.getElementById("globe");
+  const ctx     = canvas.getContext("2d");
+  const tooltip = document.getElementById("tooltip");
+
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  const projection = d3.geoOrthographic().precision(0.4);
+  const path       = d3.geoPath(projection, ctx);
+  const graticule  = d3.geoGraticule10();
+
+  let countries = [], borders = null, sphere = { type: "Sphere" };
+  let chapterIndex = 0;
+  let colorMap = new Map();      // 國名 → 顏色（當前章節）
+  let strongSet = new Set();     // 當前章節要加粗國界的國家
+  let mergeSet  = new Set();     // 當前章節要「當成一個國家」的國家（隱藏內部國界）
+  let borderMode = "normal";     // normal 正常 | none 完全不畫國界 | soft 淡化
+  let bordersDraw = null;        // 實際畫出來的國界 mesh（合併模式下會排掉內部線）
+  let mergeOutline = null;       // 合併區塊的外框
+  let worldTopo = null;
+  let hovered = null;
+  let autoSpin = true, spinPaused = false;
+  let baseScale = 1;
+
+  const PALETTE = {
+    ocean:      "#0d1620",
+    oceanEdge:  "#1d2f40",
+    land:       "#2f3a45",
+    border:     "#151d26",
+    borderHi:   "#f2ede4",
+    graticule:  "rgba(255,255,255,0.05)",
+    hover:      "#f2ede4"
+  };
+
+  /* ---------- 尺寸 ---------- */
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width  = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    baseScale = Math.min(W, H) / 2 - 24;
+    projection.translate([W / 2, H / 2]);
+    applyScale();
+    render();
+  }
+  function applyScale() {
+    const ch = CHAPTERS[chapterIndex];
+    projection.scale(baseScale * (ch.scale || 1) * userZoom);
+  }
+  let userZoom = 1;
+
+  // chapters.js 的 rotate 填的是「要看的經緯度」（東經正、北緯正），
+  // d3 的 projection.rotate 方向相反，這裡統一換算。
+  function focusToRotate(f) { return [-f[0], -f[1], 0]; }
+
+  /* ---------- 繪製 ---------- */
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    // 海洋
+    ctx.beginPath(); path(sphere);
+    ctx.fillStyle = PALETTE.ocean; ctx.fill();
+
+    // 經緯線
+    ctx.beginPath(); path(graticule);
+    ctx.strokeStyle = PALETTE.graticule; ctx.lineWidth = 0.6; ctx.stroke();
+
+    // 陸地：先畫沒被著色的，再畫著色的（著色的疊在上面比較顯眼）
+    const plain = [], tinted = [];
+    for (const f of countries) {
+      (colorMap.has(f.properties.name) ? tinted : plain).push(f);
+    }
+    for (const f of plain) {
+      ctx.beginPath(); path(f);
+      ctx.fillStyle = PALETTE.land; ctx.fill();
+    }
+    for (const f of tinted) {
+      ctx.beginPath(); path(f);
+      ctx.fillStyle = colorMap.get(f.properties.name); ctx.fill();
+    }
+
+    // 國界（borderMode === "none" 時完全不畫 —— 用在「還沒有國界的世界」）
+    if (borderMode !== "none") {
+      ctx.beginPath(); path(bordersDraw || borders);
+      ctx.strokeStyle = PALETTE.border;
+      ctx.lineWidth = borderMode === "soft" ? 0.4 : 0.7;
+      ctx.globalAlpha = borderMode === "soft" ? 0.35 : 1;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // 合併區塊的外框（讓「一整個國家」的輪廓清楚）
+    if (mergeOutline) {
+      ctx.beginPath(); path(mergeOutline);
+      ctx.strokeStyle = PALETTE.border; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    // 這章要強調的國界（例如蘇聯解體那章）
+    if (strongSet.size) {
+      ctx.lineWidth = 1.6; ctx.strokeStyle = PALETTE.borderHi;
+      for (const f of countries) {
+        if (!strongSet.has(f.properties.name)) continue;
+        ctx.beginPath(); path(f); ctx.stroke();
+      }
+    }
+
+    // hover 外框
+    if (hovered) {
+      ctx.beginPath(); path(hovered);
+      ctx.strokeStyle = PALETTE.hover; ctx.lineWidth = 1.8; ctx.stroke();
+    }
+
+    // 地球外緣
+    ctx.beginPath(); path(sphere);
+    ctx.strokeStyle = PALETTE.oceanEdge; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+
+  /* ---------- 章節 ---------- */
+  function applyChapter(i, animate) {
+    chapterIndex = (i + CHAPTERS.length) % CHAPTERS.length;
+    const ch = CHAPTERS[chapterIndex];
+
+    colorMap = new Map();
+    for (const g of ch.groups) for (const n of g.countries) colorMap.set(n, g.color);
+    strongSet = ch.showBorders === "highlight"
+      ? new Set(ch.groups.flatMap(g => g.countries)) : new Set();
+
+    borderMode = ch.borders || "normal";
+
+    // 合併模式：把這章指定的組畫成「一整塊」，內部國界不畫
+    mergeSet = new Set();
+    if (ch.mergeGroups && worldTopo) {
+      for (const label of ch.mergeGroups) {
+        const g = ch.groups.find(x => x.label === label);
+        if (g) for (const n of g.countries) mergeSet.add(n);
+      }
+    }
+    if (mergeSet.size) {
+      const inM = o => mergeSet.has(o.properties.name);
+      bordersDraw = topojson.mesh(worldTopo, worldTopo.objects.countries,
+        (a, b) => a !== b && !(inM(a) && inM(b)));
+      mergeOutline = topojson.mesh(worldTopo, worldTopo.objects.countries,
+        (a, b) => (inM(a) !== inM(b)) || (a === b && inM(a)));
+    } else {
+      bordersDraw = borders; mergeOutline = null;
+    }
+
+    // 文字
+    document.getElementById("year").textContent  = ch.year;
+    document.getElementById("title").textContent = ch.title;
+    const noteEl = document.getElementById("note");
+    if (!ch.note) {
+      noteEl.style.display = "none";
+    } else {
+      noteEl.style.display = "";
+      // 長提詞預設只顯示第一句，點一下展開（免得整片文字擋住地球）
+      const LIMIT = 90;
+      if (ch.note.length > LIMIT) {
+        const cut = ch.note.search(/[。？！]/);
+        const head = cut > 0 ? ch.note.slice(0, cut + 1) : ch.note.slice(0, 40) + "…";
+        noteEl.classList.add("collapsible");
+        noteEl.classList.add("open");   // 預設展開；點一下才收合
+        noteEl.innerHTML = '<span class="note-head"></span>' +
+                           '<span class="note-rest"></span>' +
+                           '<span class="note-toggle"></span>';
+        noteEl.querySelector(".note-head").textContent = head;
+        noteEl.querySelector(".note-rest").textContent = ch.note.slice(head.length);
+        const tg = noteEl.querySelector(".note-toggle");
+        const sync = () => tg.textContent = noteEl.classList.contains("open") ? "收合 ▲" : "更多 ▼";
+        sync();
+        noteEl.onclick = () => { noteEl.classList.toggle("open"); sync(); };
+      } else {
+        noteEl.classList.remove("collapsible", "open");
+        noteEl.onclick = null;
+        noteEl.textContent = ch.note;
+      }
+    }
+
+    // 圖例
+    const lg = document.getElementById("legend");
+    lg.innerHTML = "";
+    for (const g of ch.groups) {
+      const el = document.createElement("div");
+      el.className = "legend-item";
+      el.innerHTML = '<span class="swatch" style="background:' + g.color + '"></span>' +
+                     '<span>' + g.label + '</span>';
+      lg.appendChild(el);
+    }
+
+    // 進度
+    document.getElementById("progress").textContent =
+      (chapterIndex + 1) + " / " + CHAPTERS.length;
+    document.querySelectorAll(".dot").forEach((d, k) =>
+      d.classList.toggle("on", k === chapterIndex));
+
+    userZoom = 1;
+    const target = focusToRotate(ch.rotate);
+    if (animate === false) {
+      projection.rotate(target); applyScale(); render(); return;
+    }
+    const from = projection.rotate();
+    const iRot = d3.interpolate(from, target);
+    const fromScale = projection.scale();
+    applyScale();
+    const toScale = projection.scale();
+    projection.scale(fromScale);
+    const iScale = d3.interpolate(fromScale, toScale);
+
+    if (window.__t) window.__t.stop();
+    window.__t = d3.timer(function (el) {
+      const t = Math.min(1, el / 900);
+      const e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;   // easeInOutCubic
+      projection.rotate(iRot(e)).scale(iScale(e));
+      render();
+      if (t === 1) { window.__t.stop(); window.__t = null; }
+    });
+  }
+
+  /* ---------- 互動：拖曳旋轉 ---------- */
+  let dragStart = null, rotStart = null;
+  canvas.addEventListener("pointerdown", e => {
+    dragStart = [e.offsetX, e.offsetY];
+    rotStart  = projection.rotate();
+    spinPaused = true;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = "grabbing";
+    if (window.__t) { window.__t.stop(); window.__t = null; }
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (dragStart) {
+      const k = 0.35 * (baseScale / projection.scale()) * 1.6;
+      const dx = (e.offsetX - dragStart[0]) * k;
+      const dy = (e.offsetY - dragStart[1]) * k;
+      projection.rotate([
+        rotStart[0] + dx,
+        Math.max(-85, Math.min(85, rotStart[1] - dy)),
+        rotStart[2]
+      ]);
+      render();
+    } else {
+      hoverAt(e.offsetX, e.offsetY, e.clientX, e.clientY);
+    }
+  });
+  function endDrag(e) {
+    if (!dragStart) return;
+    dragStart = null; canvas.style.cursor = "grab";
+    setTimeout(() => { spinPaused = false; }, 1500);
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", () => {
+    hovered = null; tooltip.style.display = "none"; render();
+  });
+
+  /* ---------- 互動：hover 顯示國名 ---------- */
+  function hoverAt(ox, oy, cx, cy) {
+    const inv = projection.invert([ox, oy]);
+    let found = null;
+    if (inv && isFinite(inv[0]) && isFinite(inv[1])) {
+      // 先確認點在球面上（正射投影球外會 invert 出邊緣值）
+      const dx = ox - W / 2, dy = oy - H / 2;
+      if (Math.sqrt(dx*dx + dy*dy) <= projection.scale()) {
+        for (const f of countries) {
+          if (d3.geoContains(f, inv)) { found = f; break; }
+        }
+      }
+    }
+    if (found !== hovered) { hovered = found; render(); }
+    if (found) {
+      const en = found.properties.name;
+      tooltip.textContent = (NAMES_ZH[en] || en);
+      tooltip.style.display = "block";
+      tooltip.style.left = (cx + 14) + "px";
+      tooltip.style.top  = (cy + 14) + "px";
+    } else {
+      tooltip.style.display = "none";
+    }
+  }
+
+  /* ---------- 互動：滾輪縮放 ---------- */
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    userZoom = Math.max(0.6, Math.min(4, userZoom * (e.deltaY < 0 ? 1.12 : 1/1.12)));
+    applyScale(); render();
+  }, { passive: false });
+
+  /* ---------- 自動微轉 ---------- */
+  d3.timer(function () {
+    if (!autoSpin || spinPaused || dragStart || window.__t) return;
+    const r = projection.rotate();
+    projection.rotate([r[0] + 0.055, r[1], r[2]]);
+    render();
+  });
+
+  /* ---------- 鍵盤與按鈕 ---------- */
+  function go(d) { applyChapter(chapterIndex + d, true); }
+
+  // 點完按鈕就把焦點移開：否則按鈕保持 focus 時，空白鍵會同時觸發
+  // 按鈕的 click 和下面的鍵盤處理器，一次跳兩章。
+  function bindNav(id, d) {
+    const el = document.getElementById(id);
+    el.onclick = e => { e.currentTarget.blur(); go(d); };
+  }
+  bindNav("prev", -1);
+  bindNav("next", 1);
+
+  document.addEventListener("keydown", e => {
+    // 焦點在按鈕上時交給按鈕自己處理，避免重複觸發
+    const onButton = document.activeElement &&
+                     document.activeElement.tagName === "BUTTON";
+    if (e.key === "ArrowRight" || e.key === " ") {
+      e.preventDefault(); if (!onButton) go(1);
+    }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); if (!onButton) go(-1); }
+    else if (e.key === "n") {  // n = 收起/展開提詞
+      document.body.classList.toggle("hide-note");
+    } else if (e.key === "r") {
+      autoSpin = !autoSpin;
+    }
+  });
+
+  /* ---------- 載入 ---------- */
+  d3.json("/world-borders/lib/world-110m.json").then(world => {
+    worldTopo = world;
+    countries = topojson.feature(world, world.objects.countries).features;
+    borders   = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+    bordersDraw = borders;
+
+    // 建進度點
+    const dots = document.getElementById("dots");
+    CHAPTERS.forEach((c, i) => {
+      const d = document.createElement("button");
+      d.className = "dot"; d.title = c.year + "　" + c.title;
+      d.onclick = e => { e.currentTarget.blur(); applyChapter(i, true); };
+      dots.appendChild(d);
+    });
+
+    // 除錯接口：在 console 打 __globe 可以看到目前狀態
+    window.__globe = {
+      projection, countries, hoverAt,
+      goTo: i => applyChapter(i, true),
+      get chapter() { return CHAPTERS[chapterIndex]; },
+      get colors() { return colorMap; },
+      countryAt: (lon, lat) => {
+        const f = countries.find(x => d3.geoContains(x, [lon, lat]));
+        return f ? (NAMES_ZH[f.properties.name] || f.properties.name) : null;
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    resize();
+    applyChapter(0, false);
+    document.getElementById("loading").style.display = "none";
+  }).catch(err => {
+    document.getElementById("loading").textContent =
+      "地圖資料載不到：" + err.message + "（要用本機伺服器開，不能直接雙擊 HTML）";
+  });
+})();
