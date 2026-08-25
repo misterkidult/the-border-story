@@ -30,13 +30,15 @@
   let baseScale = 1;
 
   const PALETTE = {
-    ocean:      "#0d1620",
-    oceanEdge:  "#1d2f40",
-    land:       "#2f3a45",
-    border:     "#151d26",
-    borderHi:   "#f2ede4",
-    graticule:  "rgba(255,255,255,0.05)",
-    hover:      "#f2ede4"
+    // 紙色底配色（Design Token 方向 B）：
+    // 海用深墨藍當主體、陸地用紙色系，明暗關係與深底版相反。
+    ocean:      "#1A2F4F",              // 墨藍海面 —— token --c-ink
+    oceanEdge:  "#0B1F4D",              // 海緣壓深 —— token --vol1-blue-deep
+    land:       "#E8E0C2",              // 陸地紙色 —— token --c-paper-deep
+    border:     "rgba(26,47,79,0.32)",  // 國界 —— token --c-line-strong
+    borderHi:   "#0F2D6B",              // highlight 國界 —— token --vol1-blue
+    graticule:  "rgba(240,234,214,0.14)",// 經緯線：畫在深色海上，用紙色
+    hover:      "#0F2D6B"
   };
 
   /* ---------- 尺寸 ---------- */
@@ -223,6 +225,10 @@
     // 文字
     document.getElementById("year").textContent  = ch.year;
     document.getElementById("title").textContent = ch.title;
+    // 封面／片尾沒有年份與標題，整張卡片要收起來，否則留下空白色塊
+    const card = document.getElementById("head-card");
+    if (card) card.style.display = (ch.year || ch.title) ? "" : "none";
+
     const noteEl = document.getElementById("note");
     noteEl.textContent = ch.note || "";
     noteEl.style.display = ch.note ? "" : "none";

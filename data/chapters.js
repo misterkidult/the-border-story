@@ -65,18 +65,22 @@ const AFRICA_INDEP = ["Libya","Sudan","S. Sudan","Morocco","Tunisia","Ghana","Gu
   "Malawi","Zambia","Gambia","Botswana","Lesotho","eSwatini","Eq. Guinea",
   "Guinea-Bissau","Mozambique","Angola"];
 
+/* 分組色：紙色底版本（Design Token 方向 B）
+   陸地底色改成 --c-paper-deep #E8E0C2 後，原本為深底調的四個色
+   對比不足（黃 1.65、綠 2.43、青 2.87、磚紅 2.56），已壓暗到 ≥3.2:1，
+   色相不變。其餘七色原本就過關，維持原值。 */
 const COLORS = {
-  west:   "#4a7fb5",   // 西方陣營 —— 藍
-  east:   "#c05a4e",   // 蘇聯陣營 —— 紅
-  neutral:"#d4a95f",   // 不結盟／中立 —— 黃
-  fresh:  "#6a9b72",   // 新獨立國家 —— 綠
-  axis:   "#8a6a9b",   // 軸心國 —— 紫
-  split:  "#8f6d84",   // 當年被切成兩半的國家（德國）—— 紫紅
-  loser:  "#7d6a5a",   // 一戰戰敗國 —— 褐
-  newst:  "#5f8a92",   // 一戰後新誕生的國家 —— 青
-  japan:  "#c4776b",   // 日本擴張範圍 —— 磚紅
-  war:    "#b8484a",   // 開戰／被入侵 —— 深紅
-  dim:    "#3d4a56"    // 其他 —— 灰
+  west:   "#4a7fb5",   // 西方陣營 —— 藍　　　　3.18:1
+  east:   "#c05a4e",   // 蘇聯陣營 —— 紅　　　　3.30:1
+  neutral:"#9e732a",   // 不結盟／中立 —— 黃　　3.21:1（原 #d4a95f）
+  fresh:  "#598561",   // 新獨立國家 —— 綠　　　3.21:1（原 #6a9b72）
+  axis:   "#8a6a9b",   // 軸心國 —— 紫　　　　　3.44:1
+  split:  "#8f6d84",   // 被切成兩半的國家 —— 紫紅 3.39:1
+  loser:  "#7d6a5a",   // 一戰戰敗國 —— 褐　　　3.89:1
+  newst:  "#598189",   // 一戰後新誕生的國家 —— 青 3.22:1（原 #5f8a92）
+  japan:  "#bb6154",   // 日本擴張範圍 —— 磚紅　3.21:1（原 #c4776b）
+  war:    "#b8484a",   // 開戰／被入侵 —— 深紅　3.91:1
+  dim:    "#3d4a56"    // 其他 —— 灰　　　　　　6.86:1
 };
 
 const CHAPTERS = [
