@@ -422,7 +422,7 @@ const CHAPTERS = [
       kicker: "THE END",
       title: "國界的故事",
       list: [
-        ["寫作", "冠緯"],
+        ["寫作", "Kidult"],
         ["製作", "Claude"]
       ],
       foot: "地圖資料：Natural Earth 110m（公有領域）\n投影與繪圖：D3.js\n國界為現今國界；已消失的國家以今天對應的國家近似\n\n下一集：海的故事"
