@@ -156,32 +156,8 @@
     document.getElementById("year").textContent  = ch.year;
     document.getElementById("title").textContent = ch.title;
     const noteEl = document.getElementById("note");
-    if (!ch.note) {
-      noteEl.style.display = "none";
-    } else {
-      noteEl.style.display = "";
-      // 長提詞預設只顯示第一句，點一下展開（免得整片文字擋住地球）
-      const LIMIT = 90;
-      if (ch.note.length > LIMIT) {
-        const cut = ch.note.search(/[。？！]/);
-        const head = cut > 0 ? ch.note.slice(0, cut + 1) : ch.note.slice(0, 40) + "…";
-        noteEl.classList.add("collapsible");
-        noteEl.classList.add("open");   // 預設展開；點一下才收合
-        noteEl.innerHTML = '<span class="note-head"></span>' +
-                           '<span class="note-rest"></span>' +
-                           '<span class="note-toggle"></span>';
-        noteEl.querySelector(".note-head").textContent = head;
-        noteEl.querySelector(".note-rest").textContent = ch.note.slice(head.length);
-        const tg = noteEl.querySelector(".note-toggle");
-        const sync = () => tg.textContent = noteEl.classList.contains("open") ? "收合 ▲" : "更多 ▼";
-        sync();
-        noteEl.onclick = () => { noteEl.classList.toggle("open"); sync(); };
-      } else {
-        noteEl.classList.remove("collapsible", "open");
-        noteEl.onclick = null;
-        noteEl.textContent = ch.note;
-      }
-    }
+    noteEl.textContent = ch.note || "";
+    noteEl.style.display = ch.note ? "" : "none";
 
     // 圖例
     const lg = document.getElementById("legend");
