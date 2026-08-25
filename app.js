@@ -21,6 +21,7 @@
   let strongSet = new Set();     // 當前章節要加粗國界的國家
   let mergeSet  = new Set();     // 當前章節要「當成一個國家」的國家（隱藏內部國界）
   let borderMode = "normal";     // normal 正常 | none 完全不畫國界 | soft 淡化
+  let routes = [];               // 這章要畫的航線（大圓弧）
   let bordersDraw = null;        // 實際畫出來的國界 mesh（合併模式下會排掉內部線）
   let mergeOutline = null;       // 合併區塊的外框
   let worldTopo = null;
@@ -111,6 +112,29 @@
       }
     }
 
+    // 航線（大圓弧，會貼著球面繞，轉到背面自動被裁掉）
+    for (const r of routes) {
+      const line = { type: "LineString", coordinates: r.path };
+      ctx.beginPath(); path(line);
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = r.width || 2;
+      if (r.dashed) ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 端點小圓
+      for (const pt of [r.path[0], r.path[r.path.length - 1]]) {
+        const xy = projection(pt);
+        if (!xy) continue;
+        // 背面的點不畫：用 geoDistance 判斷是否在可見半球
+        const center = [-projection.rotate()[0], -projection.rotate()[1]];
+        if (d3.geoDistance(pt, center) > Math.PI / 2) continue;
+        ctx.beginPath();
+        ctx.arc(xy[0], xy[1], 3, 0, 2 * Math.PI);
+        ctx.fillStyle = r.color; ctx.fill();
+      }
+    }
+
     // hover 外框
     if (hovered) {
       ctx.beginPath(); path(hovered);
@@ -133,6 +157,17 @@
       ? new Set(ch.groups.flatMap(g => g.countries)) : new Set();
 
     borderMode = ch.borders || "normal";
+
+    // 航線：把起訖點插值成大圓弧（40 段夠平滑）
+    routes = (ch.routes || []).map(r => {
+      const pts = [];
+      for (let i = 0; i < r.via.length - 1; i++) {
+        const interp = d3.geoInterpolate(r.via[i], r.via[i + 1]);
+        const steps = i === r.via.length - 2 ? 40 : 39;
+        for (let k = 0; k <= steps; k++) pts.push(interp(k / 40));
+      }
+      return { path: pts, color: r.color, width: r.width, dashed: r.dashed };
+    });
 
     // 合併模式：把這章指定的組畫成「一整塊」，內部國界不畫
     mergeSet = new Set();
