@@ -86,9 +86,30 @@ python3 -m http.server 8811
 image: { src: "/world-borders/images/xxx.jpg", credit: "背景：…｜來源" }
 ```
 
-圖片放 `images/`，**只收公有領域**（NARA、Library of Congress、PD-old）。
-現有 7 張：1570 古地圖、柏林會議漫畫、凡爾賽簽約、珍珠港、柏林圍牆 1961／1989、古巴 U-2 偵察照。
-⚠ 1945 聯合國成立大會查無合格授權（聯合國自攝，不吃 PD-USGov），故未收。
+圖片放 `images/`，**14 張，25 章中 14 章有圖**。
+
+授權門檻：公有領域（PD-old／PD-USGov／CC0）、CC-BY、CC-BY-SA、各國官方檔案館。
+**不收商業新聞社**（AP／Getty／Reuters）。CC 授權的一律在 `credit` 寫明條款。
+
+| 章 | 圖 | 授權 |
+|---|---|---|
+| 1 封面 | Ortelius 1570 古地圖 | PD-old |
+| 4 | 柏林會議諷刺畫 1885 | PD |
+| 6 | 凡爾賽鏡廳簽約（Orpen 畫作） | PD-old |
+| 8 | USS Arizona 燃燒 1941 | NARA・PD-USGov |
+| 10 | 舊金山會議代表 1945 | UN Photo・PD |
+| 11 | 柏林圍牆 1961 | NARA・PD-USGov |
+| 12 | 杜魯門簽北約 1949 | NARA・PD-USGov |
+| 13 | 肯亞獨立慶祝 1963 | 人民畫報・PD |
+| 14 | 萬隆會議 1955 | Bandung Bulletin・PD |
+| 15 | 古巴 U-2 偵察照 1962 | 美國空軍・PD-USGov |
+| 16 | 柏林圍牆倒塌 1989 | 美國國防部・PD-USGov |
+| 17 | 獨立國協簽署 1991 | RIA Novosti・**CC BY-SA 3.0** |
+| 20 | 澤倫斯基演說 2022 | 烏克蘭政府・**CC BY 4.0** |
+| 24 | 貨櫃船過蘇伊士運河 | Ahmed Helal・**CC BY 2.0** |
+
+⚠ **1919 帝國解體查無合格授權的場景照**（Commons 相關分類多為文件或人物肖像），第 6 章用凡爾賽簽約畫作替代。
+⚠ 迦納 1957 獨立典禮也查無合格圖，第 13 章用肯亞 1963 替代。
 
 ### 在地球上畫航線
 

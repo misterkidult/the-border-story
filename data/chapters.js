@@ -211,6 +211,7 @@ const CHAPTERS = [
     year: "1945",
     title: "訂一條規矩：線不准用武力改",
     note: "打完之後，大家決定成立聯合國，51 個國家簽字。核心規矩只有一條：不准用武力去改別人的國界。這是人類第一次讓幾乎所有國家坐在同一張桌子。安理會五個常任理事國有否決權——就是打贏的那五個。這條規矩管不管用？後面幾章就是在回答這個問題。",
+    image: { src: "/world-borders/images/un-founding-1945.jpg", credit: "背景：舊金山會議代表合影 1945｜UN Photo・公有領域" },
     rotate: [-40, 30], scale: 1,
     groups: [
       { label:"安理會五常", color:COLORS.west,
@@ -233,6 +234,7 @@ const CHAPTERS = [
     year: "1949 / 1955",
     title: "兩邊各自結盟守線",
     note: "北約（藍）：打我一個等於打我們全部。華沙公約（紅）：蘇聯這邊也組一個。兩邊都有核彈，所以誰都不敢先動手——這叫「冷戰」，冷的意思是沒真的打起來。這四十年間，歐洲的線幾乎沒有動過。",
+    image: { src: "/world-borders/images/nato-1949.jpg", credit: "背景：杜魯門簽署北大西洋公約 1949｜NARA・美國政府作品" },
     rotate: [15, 45], scale: 1.5,
     groups: [
       { label:"北約 1949（12 國）", color:COLORS.west, countries:NATO_1949 },
@@ -247,6 +249,7 @@ const CHAPTERS = [
     year: "1950–1975",
     title: "殖民地獨立了，但線沒有重畫",
     note: "二十五年內，非洲四十幾個國家獨立。但這裡有一件關鍵的事：他們獨立的時候，用的是歐洲人當年拿尺畫的那些線——因為如果每個新國家都要重畫，會先打起來。所以那些筆直的、不管族群的線，就這樣變成了今天的國界。今天非洲很多衝突，源頭可以追回第 3 章那場柏林會議。回去看一下第 3 章，線的形狀是一樣的。",
+    image: { src: "/world-borders/images/kenya-independence-1963.jpg", credit: "背景：肯亞獨立慶祝 1963｜《人民畫報》・公有領域" },
     rotate: [20, 5], scale: 1.4,
     groups: [
       { label:"這段期間獨立的國家", color:COLORS.fresh, countries:AFRICA_INDEP }
@@ -256,6 +259,7 @@ const CHAPTERS = [
     year: "1955–1961",
     title: "有人說：我兩邊都不站",
     note: "印度、印尼、埃及、南斯拉夫帶頭，說我們不加入任何一邊。這群國家後來被叫做「第三世界」——不是說比較差，是說第三群人。他們大多是剛獨立、剛拿到自己那條線的國家。",
+    image: { src: "/world-borders/images/bandung-1955.jpg", credit: "背景：萬隆會議開幕 1955｜Bandung Bulletin・公有領域" },
     rotate: [50, 15], scale: 1.2,
     groups: [
       { label:"美國這邊", color:COLORS.west, countries:NATO_1949 },
@@ -295,6 +299,7 @@ const CHAPTERS = [
     year: "1991",
     title: "內部的線，一夜之間變成國界",
     note: "同一塊地，原本的 15 個加盟共和國各自成為獨立國家，現在有 15 條真正的國界。讓他自己數數看。這是很重要的一課：這些線本來只是行政區的線，蘇聯一解散，它們直接升級成國界——沒有重畫、沒有公投決定要畫哪裡。俄羅斯和烏克蘭之間那條線，就是這樣來的。記住這件事，最後三章會用到。",
+    image: { src: "/world-borders/images/cis-1991.jpg", credit: "背景：獨立國協簽署 1991｜RIA Novosti #140800・CC BY-SA 3.0" },
     rotate: [70, 55], scale: 1.15,
     groups: [
       { label:"原蘇聯的 15 國", color:COLORS.fresh, countries:SOVIET_15 }
@@ -342,6 +347,7 @@ const CHAPTERS = [
     year: "2022–",
     title: "全面開打，到今天還沒結束",
     note: "2022 年 2 月 24 日，俄羅斯從北、東、南三個方向大舉進攻烏克蘭。基輔沒被攻下，戰爭變成長期消耗。海上發生了兩件事：一、土耳其在開戰三天後援引 1936 年的蒙特勒公約，關閉海峽不讓交戰國的軍艦通過——一個國家真的把門關上了。二、俄羅斯封鎖黑海，烏克蘭的糧食運不出去；戰前烏克蘭的農產品出口有九成以上靠黑海港口運出，敖德薩是主要糧食港。結果 2022 年全球糧價大漲，最先餓到的是非洲和中東——他們離戰場幾千公里，卻因為一道門被關上而買不起麵包。聯合國大會以 141 票通過決議（ES-11/1）要求俄羅斯撤軍。芬蘭和瑞典因此放棄中立加入北約。",
+    image: { src: "/world-borders/images/ukraine-2022.jpg", credit: "背景：澤倫斯基視訊演說 2022｜烏克蘭政府 president.gov.ua・CC BY 4.0" },
     rotate: [30, 52], scale: 1.6,
     groups: [
       { label:"俄羅斯", color:COLORS.east, countries:["Russia"] },
@@ -395,6 +401,7 @@ const CHAPTERS = [
     year: "下一集",
     title: "那海呢？海上真正的問題不是線，是「誰可以過」",
     note: "整份地圖我們只講了陸地——講的是「這塊地歸誰」。但海不是這樣運作的：最重要的問題不是「這片水歸誰」，是「誰可以通過」。黃線是全世界的油和貨每天走的路，紅色那幾個短短的地方就是它必須擠過去的門：荷莫茲、蘇伊士、曼德、麻六甲、台灣海峽。只要有人在門口說「今天不准過」，另一頭的國家就沒油、沒貨、經濟停擺——不用開一槍。所以海上真正的權力不是「我畫了一條線」，是「我守在門口」。下一集要問：這些門是誰在守？憑什麼？",
+    image: { src: "/world-borders/images/suez-canal.jpg", credit: "背景：貨櫃船通過蘇伊士運河｜Ahmed Helal・CC BY 2.0" },
     rotate: [75, 18], scale: 0.95,
     borders: "soft",
     groups: [
