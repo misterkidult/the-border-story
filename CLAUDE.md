@@ -16,7 +16,7 @@
 
 ```bash
 # 同步 + 部署
-rsync -a --delete --exclude .git --exclude CLAUDE.md \
+rsync -a --delete --exclude .git --exclude CLAUDE.md --exclude env.md \
   ~/GitHub/the-border-story/ ~/GitHub/kidult-hub/world-borders/
 cd ~/GitHub/kidult-hub && git add world-borders && git commit && vercel deploy --prod --yes
 ```
