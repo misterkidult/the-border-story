@@ -1,7 +1,7 @@
 ---
 # Vercel 的 --prod 網域在這個專案是哪一層：stage／production／none（沒用 Vercel）
 # prod-deploy-guard.py 讀這一行決定放不放行，拼錯＝照舊擋下要確認
-vercel_prod: 待補
+vercel_prod: none
 ---
 
 # the-border-story（國界的故事）環境
@@ -44,7 +44,7 @@ Production   只准 promote Stage 驗過的那一份，要 Kidult 確認；正�
 - 資料庫「無」：`CLAUDE.md`「修改入口」表，資料全在 `data/chapters.js`、`data/names-zh.js`。
 - kidult-hub 免問：全域 CLAUDE.md「部署」節「例外：內部 hub 免問」。
 - kidult-hub 是否走 prebuilt：CLAUDE.md 寫的是 `vercel deploy --prod --yes`；ClaudeOS 記憶索引記 kidult-hub「直傳不 build」（推測兩者一致，未實跑驗證）。
-- vercel_prod 填待補：正式站由另一個 Vercel 專案（kidult-hub）承載，不是本 repo 的 promote。
+- vercel_prod＝none（2026-09-30 定）：本 repo 沒有自己的部署，正式站由另一個 Vercel 專案（kidult-hub）承載。
 - 本檔不公開：rsync 加了 `--exclude env.md`，kidult-hub 的 `.vercelignore` 也排除 `env.md`（2026-09-30 兩道都加上，kidult-hub `/env.md` 實測 404）。
 
 ## 更新紀錄
